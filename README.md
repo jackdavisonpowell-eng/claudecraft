@@ -123,3 +123,7 @@ Tests for it: `tests/job_test.mjs`, `tests/permit_test.mjs` (no server), `tests/
 2. Checking every action against real game state.
 3. Thinking budgets sized to the task.
 4. Letting the bot look at its own builds (Qwen4 takes images).
+
+## License
+
+MIT, see `LICENSE`. The Mindcraft code under `mindcraft/` keeps its own MIT license (`mindcraft/LICENSE`).
