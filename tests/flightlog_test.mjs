@@ -1,0 +1,48 @@
+// Does every kind of outcome land in the trace: done, failed, crashed, cut off, impossible path? No model, throwaway server.
+// Usage: node tests/flightlog_test.mjs
+import { spawn } from 'child_process';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { JAVA } from '../swarm/platform.mjs';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const PORT = 55979, dir = path.join(ROOT, 'testserver', 'flightlog'), file = path.join(dir, 'trace.jsonl');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+fs.writeFileSync(path.join(dir, 'eula.txt'), 'eula=true\n');
+fs.writeFileSync(path.join(dir, 'server.properties'), ['server-ip=127.0.0.1', `server-port=${PORT}`, 'online-mode=false', 'enforce-secure-profile=false', 'level-type=minecraft\\:flat', 'spawn-monsters=false', 'spawn-animals=false', 'view-distance=4'].join('\n') + '\n');
+const server = spawn(JAVA, ['-Xmx1G', '-jar', path.join(ROOT, 'server', 'server.jar'), 'nogui'], { cwd: dir, windowsHide: true });
+let slog = ''; server.stdout.on('data', d => { slog += d; });
+const cmd = c => server.stdin.write(c + '\n');
+while (!slog.includes('Done (')) await sleep(300);
+process.chdir(path.join(ROOT, 'mindcraft'));
+const settings = await import('../mindcraft/src/agent/settings.js');
+settings.setSettings({ host: '127.0.0.1', port: PORT, auth: 'offline', minecraft_version: '1.21.6', blocked_actions: [], trace_file: file });
+const mc = await import('../mindcraft/src/utils/mcdata.js');
+const skills = await import('../mindcraft/src/agent/library/skills.js');
+const { ActionManager } = await import('../mindcraft/src/agent/action_manager.js');
+const { startFlightlog } = await import('../mindcraft/src/agent/flightlog.js');
+const bot = mc.initBot('logger'); bot.output = ''; bot.modes = { isOn: () => false, pause() {}, unpause() {} };
+const agent = { bot, name: 'logger', self_prompter: { isActive: () => false }, history: { add() {} }, isIdle: () => !agent.actions.executing,
+    clearBotLogs() { bot.output = ''; bot.interrupt_code = false; }, requestInterrupt() { bot.interrupt_code = true; bot.pathfinder.stop(); }, cleanKill() {} };
+agent.actions = new ActionManager(agent);
+await new Promise(r => bot.once('spawn', r)); await bot.waitForChunksToLoad();
+startFlightlog(agent);
+cmd('give logger oak_log 4'); await sleep(1000);
+await agent.actions.runAction('action:craft', () => skills.craftRecipe(bot, 'oak_planks', 2));
+await agent.actions.runAction('action:crash', async () => { throw new Error('boom 42'); });
+const walk = agent.actions.runAction('action:walk', () => skills.goToPosition(bot, 60, -60, 0, 1));
+await sleep(2000);
+await agent.actions.runAction('mode:night_shelter', () => sleep(300)); await walk;
+const seen = []; cmd('fill 20 -60 20 22 -57 22 bedrock'); await sleep(800);
+bot.pathfinder.setGoal(new (await import('../mindcraft/node_modules/mineflayer-pathfinder/index.js')).default.goals.GoalBlock(21, -59, 21)); bot.on('path_update', r => seen.push(r.status + ' ' + Math.round(r.time))); await sleep(9000); console.log('path statuses', seen.slice(0, 4), seen.length);
+const ev = fs.readFileSync(file, 'utf8').trim().split('\n').map(JSON.parse), run = l => ev.find(e => e.event === 'run' && e.label === l);
+let bad = 0; const check = (n, ok, d) => { if (!ok) bad++; console.log(ok ? 'PASS' : 'FAIL', n, '|', JSON.stringify(d)?.slice(0, 230)); };
+check('boot has a version', ev.some(e => e.event === 'boot'), ev[0]);
+check('finished action records what it made', run('action:craft')?.gained.oak_planks === 8, run('action:craft'));
+check('crash records message and stack', run('action:crash')?.error?.message === 'boom 42' && run('action:crash').error.stack.length > 0, run('action:crash')?.error);
+check('cut-off action names the reflex and keeps its output', run('action:walk')?.by === 'mode:night_shelter' && run('action:walk').moved > 3, run('action:walk'));
+check('bot is told it was cut off', agent.actions.lastCut?.label === 'action:walk' && agent.actions.lastCut.by === 'mode:night_shelter', agent.actions.lastCut);
+check('reflex itself is logged', !!run('mode:night_shelter'), run('mode:night_shelter'));
+check('impossible path is logged with place and goal', ev.some(e => e.event === 'path' && /GoalBlock 21,-59,21/.test(e.goal)), ev.find(e => e.event === 'path'));
+console.log(bad ? `${bad} FAILED` : 'all passed'); server.kill(); process.exit(0);

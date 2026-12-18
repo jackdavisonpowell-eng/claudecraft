@@ -1,0 +1,21 @@
+diff --git a/node_modules/mineflayer-collectblock/lib/CollectBlock.js b/node_modules/mineflayer-collectblock/lib/CollectBlock.js
+index 445df38..d97a8fe 100644
+--- a/node_modules/mineflayer-collectblock/lib/CollectBlock.js
++++ b/node_modules/mineflayer-collectblock/lib/CollectBlock.js
+@@ -46,8 +46,14 @@ function collectAll(bot, options) {
+                             }
+                         });
+                     });
+-                    yield bot.pathfinder.goto(new mineflayer_pathfinder_1.goals.GoalFollow(closest, 0));
+-                    yield waitForPickup;
++                    try {
++                        yield bot.pathfinder.goto(new mineflayer_pathfinder_1.goals.GoalFollow(closest, 0));
++                        // a drop that can't be picked up (full inventory, stuck in a block) never goes away
++                        yield Promise.race([waitForPickup, new Promise(resolve => setTimeout(resolve, 3000))]);
++                    }
++                    finally {
++                        tempEvents.cleanup();
++                    }
+                     break;
+                 }
+                 default: {

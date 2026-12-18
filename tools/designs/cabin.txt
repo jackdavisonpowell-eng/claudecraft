@@ -1,0 +1,34 @@
+TITLE: Five-Friend Timber Cabin
+COLUMNS
+l = spruce_log, spruce_log, spruce_log
+p = spruce_planks, spruce_planks, spruce_planks
+r = red_bed
+d = spruce_door south, spruce_door south, spruce_planks
+o = spruce_fence, spruce_fence, spruce_fence
+w = spruce_planks, glass_pane, spruce_planks
+g = green_bed
+c = crafting_table
+f = furnace
+h = chest
+b = blue_bed
+B = blue_bed
+n = brown_bed
+N = brown_bed
+y = magenta_bed
+q = spruce_planks, spruce_planks, spruce_planks
+m = magenta_bed
+s = magenta_bed
+! = torch
+PLAN 1
+. . l l l l l l . . .
+. l w p p w p p w l .
+l p ! r r g n _ w l .
+l p _ _ _ _ _ _ p l .
+l w _ c f h b b w l .
+. l p _ _ _ _ m p l .
+. . l w p d d w l . .
+. . . o _ _ _ o . . .
+FLOOR: spruce_planks
+BASE: cobblestone
+ROOF: gable ridge=x stairs=spruce_stairs fill=spruce_planks overhang=1
+END

@@ -1,0 +1,17 @@
+{
+ "use": "all",
+ "brain": "local",
+ "think": 0,
+ "draw": "sonnet",
+ "seats": {
+  "volta": {
+   "url": "http://localhost:11460/v1"
+  },
+  "pascal": {
+   "url": "http://localhost:11462/v1"
+  },
+  "pascal2": {
+   "url": "http://localhost:11463/v1"
+  }
+ }
+}

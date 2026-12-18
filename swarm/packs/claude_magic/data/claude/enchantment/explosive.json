@@ -1,0 +1,64 @@
+{
+ "description": "Explosive",
+ "supported_items": "#minecraft:enchantable/durability",
+ "weight": 1,
+ "max_level": 10,
+ "min_cost": {
+  "base": 50,
+  "per_level_above_first": 0
+ },
+ "max_cost": {
+  "base": 80,
+  "per_level_above_first": 0
+ },
+ "anvil_cost": 8,
+ "slots": [
+  "mainhand"
+ ],
+ "effects": {
+  "minecraft:post_attack": [
+   {
+    "affected": "victim",
+    "enchanted": "attacker",
+    "effect": {
+     "type": "minecraft:explode",
+     "block_interaction": "none",
+     "radius": {
+      "type": "minecraft:linear",
+      "base": 2,
+      "per_level_above_first": 1
+     },
+     "damage_type": "minecraft:player_explosion",
+     "small_particle": {
+      "type": "minecraft:explosion"
+     },
+     "large_particle": {
+      "type": "minecraft:explosion_emitter"
+     },
+     "sound": "minecraft:entity.generic.explode"
+    }
+   }
+  ],
+  "minecraft:hit_block": [
+   {
+    "effect": {
+     "type": "minecraft:explode",
+     "block_interaction": "none",
+     "radius": {
+      "type": "minecraft:linear",
+      "base": 2,
+      "per_level_above_first": 1
+     },
+     "damage_type": "minecraft:player_explosion",
+     "small_particle": {
+      "type": "minecraft:explosion"
+     },
+     "large_particle": {
+      "type": "minecraft:explosion_emitter"
+     },
+     "sound": "minecraft:entity.generic.explode"
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,35 @@
+TITLE: Copperhead Lookout
+COLUMNS
+W = stone_bricks, stone_bricks, stone_bricks
+G = stone_bricks, glass_pane, stone_bricks
+B = stone_bricks, dark_oak_planks, stone_bricks
+D = dark_oak_door, dark_oak_door, stone_bricks
+F = fence, fence, fence
+L = ladder
+T = chest
+R = barrel
+Q = furnace
+PLAN 1
+. W W W W W W W .
+W B G W G W G B W
+W G . . . . . G W
+W W . . L . . W W
+W . . . L . . . W
+W . . . . . . . W
+W B G W D W G B W
+. . . F . F . . .
+. . . . . . . . .
+PLAN 2
+. . . . . . . . .
+W W G W G W G W W
+W G . . . . . G W
+W W . . L . . W W
+W . . . . . . . W
+W . . . . . . . W
+W W G W D W G W W
+. . . F . F . . .
+. . . . . . . . .
+FLOOR: dark_oak_planks
+BASE: stone_bricks
+ROOF: gable ridge=x stairs=copper_stairs fill=copper_block overhang=1
+END

@@ -1,0 +1,153 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>solo arena</title>
+<style>
+  :root { --ink:#fff; --mid:#b8b8b8; --dim:#8a8a8a; --line:#333; --soft:#161616; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#000; color:var(--ink); font:14px/1.4 'Segoe UI', sans-serif; padding:18px 22px 60px; }
+  h1, h2, .name, .big { font-style:italic; font-weight:900; text-transform:uppercase; letter-spacing:.02em; }
+  h1 { font-size:30px; margin:0; } h2 { font-size:18px; margin:0 0 2px; }
+  .sub { color:var(--mid); font-size:13px; margin:0 0 10px; }
+  header { display:flex; flex-wrap:wrap; gap:10px 34px; align-items:flex-end; border-bottom:3px solid #fff; padding-bottom:12px; }
+  .kpi .v { font:italic 900 24px 'Segoe UI', sans-serif; } .kpi .l { color:var(--mid); font-size:12px; }
+  button { font:italic 800 13px 'Segoe UI', sans-serif; text-transform:uppercase; background:#000; color:#fff; border:1px solid #777; padding:4px 10px; cursor:pointer; }
+  button:hover, button:focus-visible { border-color:#fff; outline:1px solid #fff; } button.on { background:#fff; color:#000; border-color:#fff; }
+  .cam { margin-left:auto; display:flex; gap:6px; align-items:center; }
+  main { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:30px; margin-top:18px; }
+  main > div > section { margin-bottom:30px; }
+  @media (max-width:1150px) { main { grid-template-columns:minmax(0,1fr); } }
+  table { border-collapse:collapse; width:100%; } th { text-align:left; color:var(--mid); font-weight:600; font-size:12px; padding:4px 8px 4px 0; border-bottom:1px solid #777; }
+  td { padding:5px 8px 5px 0; border-bottom:1px solid var(--line); vertical-align:top; } td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  tr.bot { cursor:pointer; } tr.bot:hover td { background:var(--soft); } tr.first td { border-bottom:2px solid #fff; } tr.first .name { font-size:18px; }
+  tr.off { color:var(--dim); }
+  .name { white-space:nowrap; } .ms { font:italic 900 18px 'Segoe UI', sans-serif; }
+  .now { color:var(--mid); font-size:13px; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  .stuck { display:inline-block; border:1px solid #fff; padding:0 5px; font-size:12px; font-weight:700; margin-top:2px; }
+  .step { display:grid; grid-template-columns:118px 1fr 58px 66px; gap:8px; align-items:center; font-size:13px; padding:1px 0; }
+  .step .track { height:12px; background:#1b1b1b; } .step .fill { height:12px; background:#fff; border-radius:0 3px 3px 0; }
+  .step.none { color:var(--dim); } .step.wall { font-weight:800; } .step.wall .track { outline:2px solid #fff; outline-offset:1px; }
+  .step .r { text-align:right; font-variant-numeric:tabular-nums; }
+  svg text { fill:#b8b8b8; font:12px 'Segoe UI', sans-serif; } svg text.lead { fill:#fff; font-weight:800; font-style:italic; }
+  #tip { position:fixed; pointer-events:none; background:#fff; color:#000; padding:5px 9px; font-size:13px; font-weight:600; display:none; z-index:9; max-width:320px; }
+  details { border-bottom:1px solid var(--line); padding:6px 0; } summary { cursor:pointer; } summary b { font-style:italic; text-transform:uppercase; }
+  .k { color:var(--mid); font-size:13px; } .d { padding:3px 0 3px 12px; border-left:2px solid #444; margin:4px 0; font-size:13px; } .d.bad { border-left:4px double #fff; }
+  #drawer { position:fixed; inset:0 0 0 auto; width:min(620px,96vw); background:#0a0a0a; border-left:3px solid #fff; padding:18px 20px; overflow:auto; display:none; z-index:5; }
+  #offline { display:none; background:#fff; color:#000; font-weight:800; padding:6px 10px; margin-bottom:10px; }
+</style></head><body>
+<div id="offline"></div>
+<header><div><h1>Solo arena</h1><div class="sub" id="meta" style="margin:0">loading</div></div><div id="kpis" style="display:flex;flex-wrap:wrap;gap:10px 30px"></div>
+  <div class="cam"><span class="k">camera</span><button data-cam="-1">leader</button><button data-cam="0">free</button></div></header>
+<main><div>
+  <section><h2>Who is winning</h2><p class="sub">Most milestones first. Click a bot for its last moves; Watch moves your camera in the game.</p>
+    <table><thead><tr><th>#</th><th>Bot</th><th class="n">Done</th><th>Furthest</th><th class="n">HP</th><th>Gear</th><th>Doing now</th><th class="n">Died</th><th class="n">Failed</th><th></th></tr></thead><tbody id="rows"></tbody></table></section>
+  <section><h2>The race</h2><p class="sub" id="raceSub"></p><div id="race"></div></section>
+  <section><h2>Deaths</h2><p class="sub" id="deathSub"></p><div id="deaths"></div></section>
+</div><div>
+  <section><h2 id="whyT">Why the leader is winning</h2><p class="sub" id="whySub"></p><div id="why"></div></section>
+  <section><h2>Where they get stuck</h2><p class="sub" id="wallSub"></p><div id="steps"></div></section>
+  <section><h2>What goes wrong most</h2><p class="sub" id="bugSub"></p><div id="fails"></div></section>
+</div></main>
+<aside id="drawer"></aside><div id="tip"></div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c]);
+const item = s => String(s || '').replace(/_/g, ' '), bot = s => String(s).replace('_', ' ');
+const mins = m => m === null || m === undefined ? '-' : m < 60 ? Math.round(m) + ' min' : Math.floor(m / 60) + ' h ' + String(Math.round(m % 60)).padStart(2, '0');
+const clock = t => new Date(t).toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' });
+let D = null, page = null, open = null, openDeaths = new Set(), lastRows = '';
+
+function gear(s) {
+  if (!s) return '-';
+  const tier = n => Math.max(-1, ...Object.keys(s.inv).filter(k => k.endsWith('_' + n)).map(k => ['wooden', 'golden', 'stone', 'iron', 'diamond', 'netherite'].indexOf(k.split('_')[0])));
+  const word = t => ['wood', 'gold', 'stone', 'iron', 'diamond', 'netherite'][t];
+  const out = []; for (const n of ['pickaxe', 'sword']) if (tier(n) >= 0) out.push(word(tier(n)) + ' ' + (n === 'pickaxe' ? 'pick' : n));
+  if (out.length === 2 && out[0].split(' ')[0] === out[1].split(' ')[0]) out.splice(0, 2, out[0] + ' + sword');
+  if (s.armor.length) out.push(s.armor.length + '/4 armor');
+  return out.map(x => `<span style="white-space:nowrap">${x}</span>`).join('<br>') || 'nothing yet';
+}
+function doing(b) {
+  if (!b.online) return 'restarting';
+  const a = (b.state.action || '').replace(/^action:|^mode:/, '');
+  return (a ? a.replace(/([A-Z])/g, ' $1').replace(/_/g, ' ').toLowerCase() : 'thinking') + (b.doing?.said ? ': ' + b.doing.said : '');
+}
+function rows() {
+  const html = D.bots.map((b, i) => `<tr class="bot${i === 0 ? ' first' : ''}${b.online ? '' : ' off'}" data-bot="${b.name}"><td class="n">${i + 1}</td><td class="name">${esc(bot(b.name))}</td>
+    <td class="n ms">${b.points}</td><td style="white-space:nowrap">${esc(b.rung >= 0 ? D.ladder[b.rung] : '-')}<div class="k">${b.lastMilestone ? mins(D.minutes - b.lastMilestone) + ' ago' : ''}</div></td>
+    <td class="n">${b.state ? b.state.hp : '-'}</td><td>${gear(b.state)}${b.state && b.state.dim !== 'overworld' ? `<div><b>${esc(item(b.state.dim))}</b></div>` : ''}</td>
+    <td><div class="now">${esc(doing(b))}</div>${b.stuckOn ? `<span class="stuck" title="${esc(b.stuckOn.what)}">same failure ${b.stuckOn.n} times</span>` : ''}</td>
+    <td class="n">${b.deaths}</td><td class="n">${Math.round(b.failShare * 100)}%</td><td><button data-cam="${b.i}">watch</button></td></tr>`).join('');
+  if (html !== lastRows) { $('rows').innerHTML = html; lastRows = html; }
+}
+function race() {
+  const W = Math.max(520, $('race').clientWidth), H = 300, L = 30, R = 78, T = 10, B = 26, end = Math.max(5, D.minutes), top = Math.max(6, ...D.bots.map(b => b.points)) + 1;
+  const x = m => L + (W - L - R) * m / end, y = p => H - B - (H - T - B) * p / top;
+  const line = b => { const t = b.times.filter(v => v !== null).sort((p, q) => p - q); let d = `M${x(0)},${y(0)}`; t.forEach((m, i) => d += `H${x(m).toFixed(1)}V${y(i + 1).toFixed(1)}`); return d + `H${x(end)}`; };
+  const step = end <= 30 ? 5 : end <= 90 ? 15 : end <= 240 ? 30 : 60;
+  let s = `<svg width="${W}" height="${H}" role="img" aria-label="Milestones done over time, one line per bot">`;
+  for (let p = 0; p <= top; p += top > 12 ? 5 : 2) s += `<line x1="${L}" x2="${W - R}" y1="${y(p)}" y2="${y(p)}" stroke="#262626"/><text x="${L - 6}" y="${y(p) + 4}" text-anchor="end">${p}</text>`;
+  for (let m = 0; m <= end; m += step) s += `<text x="${x(m)}" y="${H - 8}" text-anchor="middle">${m ? m + ' min' : 'start'}</text>`;
+  [...D.bots].reverse().forEach(b => { const lead = b === D.bots[0]; s += `<path d="${line(b)}" fill="none" stroke="${lead ? '#fff' : '#6b6b6b'}" stroke-width="${lead ? 3 : 1.5}"/><path class="hit" data-n="${b.name}" d="${line(b)}" fill="none" stroke="transparent" stroke-width="10"/>`; });
+  const lead = D.bots[0]; s += `<text class="lead" x="${W - R + 6}" y="${y(lead.points) + 4}">${esc(bot(lead.name))}</text>`;
+  const last = D.bots.at(-1); if (y(last.points) - y(lead.points) > 16) s += `<text x="${W - R + 6}" y="${y(last.points) + 4}">${esc(bot(last.name))}</text>`;
+  $('race').innerHTML = s + '</svg>';
+  $('raceSub').textContent = `Milestones done over time. Thick white is ${bot(lead.name)}, the leader. Point at any line to see whose it is.`;
+}
+function steps() {
+  const N = D.bots.length, S = D.steps; let wall = -1, drop = 0;
+  // the wall is the biggest loss of bots between one step and the next, on steps someone has reached
+  for (let i = 1; i < S.length; i++) { const before = Math.min(...S.slice(0, i).map(s => s.n).filter(Boolean).slice(-3)); const d = before - S[i].n; if (S.slice(0, i).some(s => s.n) && d > drop && before >= 3) { drop = d; wall = i; } }
+  $('steps').innerHTML = `<div class="step k"><span>step</span><span>bots that got there</span><span class="r">bots</span><span class="r">typical</span></div>` + S.map((s, i) => `<div class="step${s.n ? '' : ' none'}${i === wall ? ' wall' : ''}" data-tip="${esc(s.n ? `${s.rung}: ${s.n} of ${N}. First: ${bot(s.first)} at ${mins(s.best)}` : s.rung + ': nobody yet')}"><span>${esc(s.rung)}</span><div class="track"><div class="fill" style="width:${100 * s.n / N}%"></div></div><span class="r">${s.n}/${N}</span><span class="r">${s.median === null ? '' : mins(s.median)}</span></div>`).join('');
+  $('wallSub').textContent = wall < 0 ? 'No clear wall yet.' : `The wall right now is ${S[wall].rung} (boxed): only ${S[wall].n} of ${N} have it.`;
+}
+function why() {
+  const w = D.why; if (!w) { $('why').innerHTML = '<p class="k">Too early to tell.</p>'; $('whySub').textContent = ''; return; }
+  $('whyT').textContent = `Why ${bot(w.name)} is winning`;
+  const s = []; if (w.ahead) s.push(`Biggest jump: ${w.ahead.rung} at ${mins(w.ahead.lead)}, against ${mins(w.ahead.mid)} for the typical bot that has it.`);
+  if (w.only.length) s.push(`Almost nobody else has: ${w.only.join(', ')}.`);
+  $('whySub').textContent = s.join(' ') || 'No big lead yet.';
+  $('why').innerHTML = `<table><thead><tr><th></th><th class="n">${esc(bot(w.name))}</th><th class="n">typical bot</th><th></th></tr></thead><tbody>` + w.facts.map(f => { const u = f.unit || '', better = f.neutral || f.lead === f.mid ? '' : (f.low ? f.lead < f.mid : f.lead > f.mid) ? '▲ better' : '▽ worse'; return `<tr><td>${esc(f.what)}</td><td class="n"><b>${f.lead}${u}</b></td><td class="n">${f.mid ?? '-'}${u}</td><td>${better}</td></tr>`; }).join('') + '</tbody></table>';
+}
+function deaths() {
+  $('deathSub').textContent = D.causes.length ? 'Killed by: ' + D.causes.map(c => `${c.kind} ${c.n}${c.bare ? ` (${c.bare} with no armor)` : ''}`).join(', ') + '.' : 'Nobody has died yet.';
+  $('deaths').innerHTML = D.deaths.map(d => { const id = d.bot + d.t, b = d.before; return `<details data-id="${id}" ${openDeaths.has(id) ? 'open' : ''}><summary><b>${esc(bot(d.bot))}</b> ${esc(d.cause)} <span class="k">${mins(d.min)} in${b ? `, ${b.night ? 'night' : 'day'}, ${b.armor.length ? b.armor.length + '/4 armor' : 'no armor'}, holding ${esc(item(b.held) || 'nothing')}` : ''}</span></summary>
+    ${b ? `<div class="k">Lost: ${esc(Object.entries(b.inv).map(([k, n]) => n + ' ' + item(k)).join(', ') || 'nothing')}. At ${b.pos.join(', ')}, hunger ${b.food}.</div>` : ''}${moves([...d.log].reverse())}</details>`; }).join('');
+}
+const moves = log => log.map(l => `<div class="d${l.bad ? ' bad' : ''}"><span class="k">${clock(l.t)}</span> ${esc(l.said)} <b>${esc(l.call)}</b>${l.result ? `<div class="k">${l.bad ? '✕ failed' : '✓'}${l.ms > 20000 ? ' after ' + Math.round(l.ms / 1000) + ' s' : ''}: ${esc(l.result)}</div>` : ''}</div>`).join('');
+function fails() {
+  const t = D.time; $('bugSub').textContent = `Every bot added up, costliest first. Bots spend ${t.action}% of their time acting, ${t.reflex}% on reflexes and ${t.thinking}% waiting for Haiku.`;
+  if (D.leaves.n) $('bugSub').textContent += ` Last to drop out: ${D.leaves.last.map(l => `${bot(l.bot)} at ${clock(l.t)} (${l.why}${l.awayS === null ? ', not back yet' : `, back after ${l.awayS} s`})`).join('; ')}.`;
+  $('fails').innerHTML = `<table><thead><tr><th>Problem</th><th class="n">times</th><th class="n">bots</th><th class="n">min lost</th><th>Status</th></tr></thead><tbody>` + D.bugs.map(f => `<tr data-tip="${esc(f.example ? bot(f.example.bot) + ': ' + f.example.detail : '')}"><td><b>${esc(f.kind)}</b> ${esc(f.title)}</td><td class="n">${f.n}</td><td class="n">${f.bots}</td><td class="n">${f.min.toFixed(1)}</td><td>${esc(f.status)}</td></tr>`).join('') + '</tbody></table>';
+}
+function drawer() {
+  const b = open && D.bots.find(x => x.name === open); $('drawer').style.display = b ? 'block' : 'none'; if (!b) return;
+  const at = $('drawer').scrollTop;
+  $('drawer').innerHTML = `<button data-close style="float:right">close</button><h2 style="font-size:26px">${esc(bot(b.name))}</h2><p class="sub">${b.points} milestones, next up: ${esc(b.next)}. ${b.decisions} decisions, ${b.restarts} restarts, ${b.lostMin.toFixed(1)} min lost to failures.</p>
+    ${b.state ? `<p>HP ${b.state.hp}, hunger ${b.state.food}, at ${b.state.pos.join(', ')} in the ${esc(item(b.state.dim))}.<br><span class="k">Wearing ${esc(b.state.armor.map(item).join(', ') || 'nothing')}. Carrying ${esc(Object.entries(b.state.inv).map(([k, n]) => n + ' ' + item(k)).join(', ') || 'nothing')}.</span></p>` : ''}
+    <p><button data-cam="${b.i}">watch in game</button></p><h2>Last moves, newest first</h2>${moves(b.log)}`;
+  $('drawer').scrollTop = at;
+}
+function draw() {
+  const t = D.totals, l = D.bots[0], lag = D.tick;
+  $('meta').textContent = `${D.bots.length} Haiku bots, one world, every bot for itself${D.stopped ? '. This run is over.' : ''}`;
+  $('kpis').innerHTML = [['time in', mins(D.minutes)], ['leader', l.points ? `${bot(l.name)}, ${l.points}/${D.ladder.length}` : '-'], ['playing', `${t.online}/${D.bots.length}`], ['deaths', t.deaths], ['dropped out since restart', D.leaves.n], ['list price so far', '$' + t.cost.toFixed(2)],
+    ['server', !lag ? '-' : lag > 50 ? `lagging, ${Math.round(5000 / lag)}% speed` : 'full speed']].concat(t.errors ? [['model errors', t.errors]] : []).map(([k, v]) => `<div class="kpi"><div class="v">${esc(v)}</div><div class="l">${k}</div></div>`).join('');
+  document.querySelectorAll('.cam button').forEach(b => b.classList.toggle('on', Number(b.dataset.cam) === D.watching));
+  rows(); race(); steps(); why(); deaths(); fails(); drawer();
+}
+async function tick() {
+  try { const d = await (await fetch('/api')).json(); if (page && d.page !== page) return location.reload(); page = d.page; D = d; $('offline').style.display = 'none'; draw(); }
+  catch (e) { $('offline').style.display = 'block'; $('offline').textContent = 'Board is not answering, showing the last numbers. ' + e.message; }
+}
+document.addEventListener('click', async e => {
+  const cam = e.target.closest('[data-cam]'); if (cam) { e.stopPropagation(); await fetch('/watch/' + cam.dataset.cam, { method:'POST', headers:{ 'x-arena':'1' } }); D.watching = Number(cam.dataset.cam); return draw(); }
+  if (e.target.closest('[data-close]')) { open = null; return drawer(); }
+  const r = e.target.closest('[data-bot]'); if (r) { open = r.dataset.bot; $('drawer').scrollTop = 0; drawer(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { open = null; drawer(); } });
+document.addEventListener('toggle', e => { const id = e.target.dataset?.id; if (id) e.target.open ? openDeaths.add(id) : openDeaths.delete(id); }, true);
+document.addEventListener('mousemove', e => {
+  const h = e.target.closest?.('.hit'), s = e.target.closest?.('[data-tip]'), tip = $('tip'); let txt = '';
+  if (h) { const b = D.bots.find(x => x.name === h.dataset.n); txt = `${bot(b.name)}: ${b.points} milestones, furthest ${b.rung >= 0 ? D.ladder[b.rung] : 'none'}`; } else if (s) txt = s.dataset.tip;
+  tip.style.display = txt ? 'block' : 'none'; if (txt) { tip.textContent = txt; tip.style.left = Math.min(innerWidth - 330, e.clientX + 14) + 'px'; tip.style.top = e.clientY + 14 + 'px'; }
+});
+addEventListener('resize', () => D && draw());
+tick(); setInterval(tick, 5000);
+</script></body></html>

@@ -1,0 +1,102 @@
+{
+  "132369": {
+    "fixed": "1.1.1",
+    "note": "smeltItem no longer restarts the bot; inventory matches the server on one login (tests/smelt_test.mjs)"
+  },
+  "851187": {
+    "fixed": "1.2.4",
+    "note": "a furnace or chest window stayed open and every equip after it failed; equip closes it first (tests/water_test.mjs)"
+  },
+  "e27253": {
+    "fixed": "1.1.1",
+    "note": "collectBlock checks for stop after a cancelled dig, waits 3 s at most for a drop, and stop() abandons a hung action at 6 s (tests/let_go_test.mjs)"
+  },
+  "c2cb23": {
+    "fixed": "1.1.1",
+    "note": "gave up after 11 real seconds, but one item takes 11.8 s at 59 ms a tick; now watches furnace progress"
+  },
+  "352d8f": {
+    "fixed": "1.4.5",
+    "note": "dives out of flooded caves to the nearest ledge, stays afloat while digging, kelp and seagrass count as water. First tried in 1.2.0"
+  },
+  "765e5f": {
+    "fixed": "1.2.0",
+    "note": "skeletons: breaks line of sight, commands no longer cut a reflex short (from the Qwen team, fa373b4)"
+  },
+  "4d5929": {
+    "fixed": "1.2.1",
+    "note": "threw junk at its own feet and the game gave it back 2 s later; now buries it in a hole with a lid (tests/trap_test.mjs waits and walks over the spot)"
+  },
+  "e980f0": {
+    "fixed": "1.2.1",
+    "note": "!discard buries too"
+  },
+  "1332aa": {
+    "fixed": "1.2.2",
+    "note": "a hop at the start of a dig made it take 5 times as long"
+  },
+  "19187d": {
+    "fixed": "1.2.2",
+    "note": "errands wait while obsidian is being dug"
+  },
+  "c48a0b": {
+    "fixed": "1.2.2",
+    "note": "errands wait while obsidian is being dug"
+  },
+  "a64321": {
+    "fixed": "1.2.2",
+    "note": "errands wait while obsidian is being dug"
+  },
+  "1126d1": {
+    "fixed": "1.2.2",
+    "note": "buries junk first, and uses room on a stack it already has"
+  },
+  "1e39d4": {
+    "fixed": "1.2.4",
+    "note": "a furnace or chest window stayed open and every equip after it failed; equip closes it first (tests/water_test.mjs)"
+  },
+  "64b7a3": {
+    "fixed": "1.2.4",
+    "note": "a furnace or chest window stayed open and every equip after it failed; equip closes it first (tests/water_test.mjs)"
+  },
+  "a4f752": {
+    "fixed": "1.2.4",
+    "note": "a furnace or chest window stayed open and every equip after it failed; equip closes it first (tests/water_test.mjs)"
+  },
+  "3916c1": {
+    "fixed": "1.2.4",
+    "note": "a furnace or chest window stayed open and every equip after it failed; equip closes it first (tests/water_test.mjs)"
+  },
+  "3925ba": {
+    "fixed": "1.5.4",
+    "note": "while bridging: walked onto blocks the server never placed, let go of crouch or of a jump when a new order came in (tests/bridge_test.mjs). 1.5.1 fixed ledges after drops (tests/fall_test.mjs)"
+  },
+  "1ec6bb": {
+    "fixed": "1.5.2",
+    "note": "long walks were restarted as frozen; they now pause at 200 s and the model says go on (tests/checkin_test.mjs). 1.4.7 fixed two diggers cancelling each other"
+  },
+  "9f591d": {
+    "fixed": "1.5.4",
+    "note": "most of these were falls off their own bridge, see 3925ba; the blaze hunt now gets out of lava itself"
+  },
+  "9c36cd": {
+    "fixed": "1.5.4",
+    "note": "under sand or gravel it tried to walk away and moved 0 blocks; now it digs itself free (tests/buried_test.mjs)"
+  },
+  "187385": {
+    "fixed": "1.5.4",
+    "note": "walks cut short by a fight counted as failures and wrote the chest off after three; the path search ran out of time 8 blocks above a chest; chests in minecarts were not seen (tests/loot_test.mjs)"
+  },
+  "103c59": {
+    "fixed": "1.5.4",
+    "note": "a second search that leans hard toward the goal (tests/loot_test.mjs)"
+  },
+  "fc8e5d": {
+    "fixed": "1.5.4",
+    "note": "the reflex now swaps junk for loot with a full bag; the window has the real bag while a chest is open, bot.inventory does not (tests/loot_test.mjs)"
+  },
+  "afe4b5": {
+    "fixed": "1.5.4",
+    "note": "partly: mining fatigue from an elder guardian stayed on after death and every dig hung; effects now end with death and on time (tests/fatigue_test.mjs)"
+  }
+}

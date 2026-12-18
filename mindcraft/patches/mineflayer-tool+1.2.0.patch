@@ -1,0 +1,14 @@
+diff --git a/node_modules/mineflayer-tool/lib/Tool.js b/node_modules/mineflayer-tool/lib/Tool.js
+index a51b67f..b25d72a 100644
+--- a/node_modules/mineflayer-tool/lib/Tool.js
++++ b/node_modules/mineflayer-tool/lib/Tool.js
+@@ -124,6 +124,9 @@ class Tool {
+                             toolCostFilter: (item) => this.getDigTime(block, item),
+                             maxTools: options.maxTools
+                         });
++                        // no chest had a tool either: without this check it calls itself forever and the process dies out of memory
++                        if (!this.bot.inventory.items().some(item => block.canHarvest(item.type)))
++                            throw error('NoItem', `No tool left that can mine ${block.name}.`);
+                         yield this.equipForBlock(block, options);
+                     }
+                     catch (err) {

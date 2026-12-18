@@ -1,0 +1,33 @@
+TITLE: Keep test
+COLUMNS
+S = stone_bricks, stone_bricks, stone_bricks, stone_bricks
+W = stone_bricks, glass_pane, glass_pane, stone_bricks
+D = dark_oak_door, dark_oak_door, stone_bricks, stone_bricks
+H = ladder
+L = lantern
+PLAN 1
+S S S S S . . . . . . . . . . S S S S S
+S _ _ _ S S W S S W W S S W S S _ _ _ S
+S _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ S
+S _ _ H S _ _ _ _ L _ _ _ _ _ S H _ _ S
+S S S S S _ _ _ _ _ _ _ _ _ _ S S S S S
+. S _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ S .
+. W _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ W .
+. S _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ S .
+. S S W S S W S D D S S W S S W S S S .
+PLAN 2-3
+S S W S S . . . . . . . . . . S S W S S
+S _ _ _ S . . . . . . . . . . S _ _ _ S
+W _ _ _ W . . . . . . . . . . W _ _ _ W
+S _ _ H S . . . . . . . . . . S H _ _ S
+S S W S S . . . . . . . . . . S S W S S
+. . . . . . . . . . . . . . . . . . . .
+. . . . . . . . . . . . . . . . . . . .
+. . . . . . . . . . . . . . . . . . . .
+. . . . . . . . . . . . . . . . . . . .
+FLOOR: oak_planks
+BASE: stone_bricks
+ROOF: battlement stairs=stone_brick_stairs fill=stone_bricks overhang=0
+TOWER ROOF: spire stairs=dark_prismarine_stairs fill=dark_prismarine
+DETAILS: banners
+END

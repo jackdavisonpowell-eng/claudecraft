@@ -1,0 +1,11 @@
+{
+    "name": "autogod",
+
+    "cooldown": 3000,
+
+    "model": {
+        "api": "vllm",
+        "model": "Qwen4-35B-A3B",
+        "url": "http://localhost:8000/v1"
+    }
+}

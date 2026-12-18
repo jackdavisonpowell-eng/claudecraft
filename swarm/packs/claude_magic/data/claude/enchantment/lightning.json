@@ -1,0 +1,60 @@
+{
+ "description": "Lightning",
+ "supported_items": "#minecraft:enchantable/durability",
+ "weight": 1,
+ "max_level": 1,
+ "min_cost": {
+  "base": 50,
+  "per_level_above_first": 0
+ },
+ "max_cost": {
+  "base": 80,
+  "per_level_above_first": 0
+ },
+ "anvil_cost": 8,
+ "slots": [
+  "mainhand"
+ ],
+ "effects": {
+  "minecraft:post_attack": [
+   {
+    "affected": "victim",
+    "enchanted": "attacker",
+    "effect": {
+     "type": "minecraft:all_of",
+     "effects": [
+      {
+       "type": "minecraft:summon_entity",
+       "entity": "minecraft:lightning_bolt"
+      },
+      {
+       "type": "minecraft:play_sound",
+       "pitch": 1.0,
+       "sound": "minecraft:item.trident.thunder",
+       "volume": 5.0
+      }
+     ]
+    }
+   }
+  ],
+  "minecraft:hit_block": [
+   {
+    "effect": {
+     "type": "minecraft:all_of",
+     "effects": [
+      {
+       "type": "minecraft:summon_entity",
+       "entity": "minecraft:lightning_bolt"
+      },
+      {
+       "type": "minecraft:play_sound",
+       "pitch": 1.0,
+       "sound": "minecraft:item.trident.thunder",
+       "volume": 5.0
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

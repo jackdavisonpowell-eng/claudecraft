@@ -1,0 +1,29 @@
+TITLE: Riverman Bonded Storehouse
+COLUMNS
+W = spruce_log, spruce_log, spruce_log, spruce_log
+L = spruce_planks, spruce_planks, spruce_planks, spruce_planks
+F = spruce_log, glass_pane, glass_pane, spruce_planks
+D = spruce_door, spruce_door, spruce_planks, spruce_planks
+E = spruce_door, spruce_door, spruce_planks, spruce_planks
+C = chest
+R = barrel
+Q = lantern
+B = cobblestone, spruce_planks, spruce_planks, spruce_planks
+T = spruce_door, spruce_door, spruce_planks, spruce_planks
+H = spruce_log, spruce_log, spruce_log
+! = torch
+PLAN 1
+. . . . . . . . . . . . .
+. W B L B F B L B F B W .
+. W ! _ _ _ _ _ _ _ _ W .
+. F _ _ _ C C C _ _ _ F .
+. B _ _ _ _ _ _ _ _ _ B .
+. F _ _ _ C C C _ _ _ F .
+. W _ _ _ _ _ _ _ _ _ W .
+. W B L B B T T T B L W .
+. . . . H . . . . H . . .
+. . . . . _ _ _ _ _ . . .
+FLOOR: spruce_planks
+BASE: cobblestone
+ROOF: hip ridge=x stairs=spruce_stairs fill=spruce_planks overhang=1
+END
